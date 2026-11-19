@@ -188,5 +188,5 @@ contact details: **[PRIVACY.md](PRIVACY.md)**.
 | | |
 | --- | --- |
 | Windows app | [Microsoft Store](https://apps.microsoft.com/detail/9N1S7QP2WNLX) · [source](https://github.com/Narashiman-K/Markdown-Notes-windows) |
-| Web app | [markdown-notes-psi.vercel.app](https://markdown-notes-psi.vercel.app) · [source](https://github.com/Narashiman-K/Markdown-Notes-web) |
+| Web app | [markdown.suprasuta.in](https://markdown.suprasuta.in) · [source](https://github.com/Narashiman-K/Markdown-Notes-web) |
 | Android | Install the web app from Chrome · [older native build](https://github.com/Narashiman-K/Markdown-Notes-Android), no longer maintained |
