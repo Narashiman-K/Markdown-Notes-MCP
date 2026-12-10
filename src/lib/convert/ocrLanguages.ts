@@ -30,6 +30,44 @@ export const BUILT_IN_OCR_LANGUAGES: readonly OcrLanguage[] = [
   { code: 'hin', name: 'Hindi', native: 'हिन्दी' }
 ]
 
+/**
+ * More languages, downloaded the first time one is chosen (2 to 15 MB each,
+ * from the jsDelivr copy of Tesseract's models) and kept on this device after
+ * that, so they also work offline from then on. Only the model is fetched;
+ * the pictures being read never leave the computer.
+ */
+export const DOWNLOADABLE_OCR_LANGUAGES: readonly OcrLanguage[] = [
+  { code: 'tam', name: 'Tamil', native: 'தமிழ்' },
+  { code: 'tel', name: 'Telugu', native: 'తెలుగు' },
+  { code: 'mal', name: 'Malayalam', native: 'മലയാളം' },
+  { code: 'mar', name: 'Marathi', native: 'मराठी' },
+  { code: 'ben', name: 'Bengali', native: 'বাংলা' },
+  { code: 'guj', name: 'Gujarati', native: 'ગુજરાતી' },
+  { code: 'pan', name: 'Punjabi', native: 'ਪੰਜਾਬੀ' },
+  { code: 'ori', name: 'Odia', native: 'ଓଡ଼ିଆ' },
+  { code: 'urd', name: 'Urdu', native: 'اردو' },
+  { code: 'san', name: 'Sanskrit', native: 'संस्कृतम्' },
+  { code: 'nep', name: 'Nepali', native: 'नेपाली' },
+  { code: 'sin', name: 'Sinhala', native: 'සිංහල' },
+  { code: 'fra', name: 'French', native: 'Français' },
+  { code: 'deu', name: 'German', native: 'Deutsch' },
+  { code: 'spa', name: 'Spanish', native: 'Español' },
+  { code: 'por', name: 'Portuguese', native: 'Português' },
+  { code: 'ita', name: 'Italian', native: 'Italiano' },
+  { code: 'nld', name: 'Dutch', native: 'Nederlands' },
+  { code: 'rus', name: 'Russian', native: 'Русский' },
+  { code: 'ara', name: 'Arabic', native: 'العربية' },
+  { code: 'chi_sim', name: 'Chinese (Simplified)', native: '简体中文' },
+  { code: 'chi_tra', name: 'Chinese (Traditional)', native: '繁體中文' },
+  { code: 'jpn', name: 'Japanese', native: '日本語' },
+  { code: 'kor', name: 'Korean', native: '한국어' }
+]
+
+/** Every language offline OCR can read: built in first, then the downloadable ones. */
+export const ALL_OCR_LANGUAGES: readonly OcrLanguage[] = [...BUILT_IN_OCR_LANGUAGES, ...DOWNLOADABLE_OCR_LANGUAGES]
+
+export const isBuiltInOcrLanguage = (code: string): boolean => BUILT_IN_OCR_LANGUAGES.some((l) => l.code === code)
+
 export const DEFAULT_OCR_LANGUAGES: readonly string[] = ['eng']
 
 /**
@@ -39,13 +77,13 @@ export const DEFAULT_OCR_LANGUAGES: readonly string[] = ['eng']
  */
 export function normaliseOcrLanguages(value: unknown): string[] {
   const chosen = Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
-  const known = BUILT_IN_OCR_LANGUAGES.map((l) => l.code).filter((code) => chosen.includes(code))
+  const known = ALL_OCR_LANGUAGES.map((l) => l.code).filter((code) => chosen.includes(code))
   return known.length ? known : [...DEFAULT_OCR_LANGUAGES]
 }
 
 /** "Kannada", "Kannada and English", "Kannada, Hindi and English". */
 export function describeOcrLanguages(codes: readonly string[]): string {
-  const names = codes.map((c) => BUILT_IN_OCR_LANGUAGES.find((l) => l.code === c)?.name ?? c)
+  const names = codes.map((c) => ALL_OCR_LANGUAGES.find((l) => l.code === c)?.name ?? c)
   if (names.length <= 1) return names[0] ?? 'English'
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 }

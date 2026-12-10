@@ -17,7 +17,7 @@
 import type { ConvertResult, ConvertOptions } from './types'
 import { extensionOf } from './types'
 import { titleFrom, tidy } from './normalise'
-import { normaliseOcrLanguages, describeOcrLanguages, tidyOcrText, keepOcrLineBreaks } from './ocrLanguages'
+import { normaliseOcrLanguages, describeOcrLanguages, isBuiltInOcrLanguage, tidyOcrText, keepOcrLineBreaks } from './ocrLanguages'
 import { convertRuntime } from './runtime'
 import { canTurn, canvasBlob, findTurn, imageCanvas, turnCanvas, UPRIGHT_CONFIDENCE, type Turn } from './orientation'
 
@@ -137,9 +137,17 @@ export async function openOfflineReader(
   // the image still never leaves the device either way. (The Windows app's CSP
   // refuses that CDN, so there the fallback fails too, and the original error
   // is the one that matters.)
+  // A language that is not built in is downloaded once (from jsDelivr) and
+  // kept on this device by Tesseract's own cache; built-in ones load from the
+  // app. A mixed choice loads every model the download way, so the paths agree.
+  const download = langs.some((l) => !isBuiltInOcrLanguage(l))
+  if (download) onProgress?.(`Getting the ${describeOcrLanguages(langs.filter((l) => !isBuiltInOcrLanguage(l)))} reading model (downloaded once, then kept on this computer)…`, 0.08)
+  const paths = localPaths()
+  if (download) delete paths.langPath
+
   let worker: Awaited<ReturnType<typeof createWorker>>
   try {
-    worker = await createWorker(langs, 1, { ...localPaths(), logger })
+    worker = await createWorker(langs, 1, { ...paths, logger })
   } catch (localErr) {
     console.warn('Bundled Tesseract engine unavailable, falling back to the CDN.', localErr)
     try {
